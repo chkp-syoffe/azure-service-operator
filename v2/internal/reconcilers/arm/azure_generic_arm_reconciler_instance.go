@@ -153,6 +153,9 @@ func (r *azureDeploymentReconcilerInstance) DetermineCreateOrUpdateAction() (Cre
 		return CreateOrUpdateActionMonitorCreation, r.MonitorResourceCreation, nil
 	}
 
+	if r.createOnceReserved() {
+		return CreateOrUpdateActionObserveCreateOnce, r.observeCreateOnce, nil
+	}
 	return CreateOrUpdateActionBeginCreation, r.BeginCreateOrUpdateResource, nil
 }
 
@@ -316,6 +319,10 @@ func (r *azureDeploymentReconcilerInstance) BeginCreateOrUpdateResource(
 
 	// Try to create the resource
 	spec := armResource.Spec()
+	ctx, err = r.reserveCreateOnce(ctx)
+	if err != nil {
+		return ctrl.Result{}, err
+	}
 	pollerResp, err := r.ARMConnection.Client().BeginCreateOrUpdateByID(ctx, armResource.GetID(), spec.GetAPIVersion(), spec)
 	if err != nil {
 		return ctrl.Result{}, r.handleCreateOrUpdateFailed(err)

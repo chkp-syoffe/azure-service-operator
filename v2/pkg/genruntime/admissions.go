@@ -7,11 +7,14 @@ package genruntime
 
 import (
 	"context"
+	"errors"
 
 	"github.com/rotisserie/eris"
 	"k8s.io/apimachinery/pkg/runtime"
 	kerrors "k8s.io/apimachinery/pkg/util/errors"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
+
+	"github.com/Azure/azure-service-operator/v2/pkg/common/annotations"
 )
 
 // Validator is similar to controller-runtime/pkg/webhook/admission Validator. Implementing this interface
@@ -33,7 +36,14 @@ type Defaulter interface {
 }
 
 // ValidateWriteOnceProperties function validates the update on WriteOnce properties.
+// ErrCreateOnceReservationImmutable prevents reopening a consumed ARM write.
+var ErrCreateOnceReservationImmutable = errors.New("create-once-attempt is immutable once set")
+
 func ValidateWriteOnceProperties(oldObj ARMMetaObject, newObj ARMMetaObject) (admission.Warnings, error) {
+	oldAttempt := oldObj.GetAnnotations()[annotations.CreateOnceAttempt]
+	if oldAttempt != "" && newObj.GetAnnotations()[annotations.CreateOnceAttempt] != oldAttempt {
+		return nil, ErrCreateOnceReservationImmutable
+	}
 	var errs []error
 
 	if !IsResourceCreatedSuccessfully(newObj) {

@@ -30,9 +30,10 @@ import (
 type CreateOrUpdateAction string
 
 const (
-	CreateOrUpdateActionNoAction        = CreateOrUpdateAction("NoAction")
-	CreateOrUpdateActionBeginCreation   = CreateOrUpdateAction("BeginCreateOrUpdate")
-	CreateOrUpdateActionMonitorCreation = CreateOrUpdateAction("MonitorCreateOrUpdate")
+	CreateOrUpdateActionNoAction          = CreateOrUpdateAction("NoAction")
+	CreateOrUpdateActionObserveCreateOnce = CreateOrUpdateAction("ObserveCreateOnce")
+	CreateOrUpdateActionBeginCreation     = CreateOrUpdateAction("BeginCreateOrUpdate")
+	CreateOrUpdateActionMonitorCreation   = CreateOrUpdateAction("MonitorCreateOrUpdate")
 )
 
 type DeleteAction string

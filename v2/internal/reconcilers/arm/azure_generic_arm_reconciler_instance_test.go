@@ -89,6 +89,7 @@ func TestAzureDeploymentReconcilerInstance_CheckSubscription_GivenResourceID_Ret
 }
 
 type fakeConnection struct {
+	armClient      *genericarmclient.GenericClient
 	subscriptionID string
 	credentialFrom types.NamespacedName
 }
@@ -97,6 +98,9 @@ var _ Connection = &fakeConnection{}
 
 // Client implements [Connection].
 func (f *fakeConnection) Client() *genericarmclient.GenericClient {
+	if f.armClient != nil {
+		return f.armClient
+	}
 	panic("unimplemented")
 }
 
